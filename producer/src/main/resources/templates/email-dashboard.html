@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Email Sending Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+<div class="container mx-auto max-w-7xl p-4 md:p-8">
+
+    <div class="bg-white rounded-lg shadow-lg p-6 md:p-8 mb-8">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Tạo Yêu Cầu Gửi Mail Mới</h2>
+
+        <form th:action="@{/api/v1/send-email-form}" method="POST">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div>
+                    <div class="form-group mb-4">
+                        <label for="customerIds" class="block text-sm font-medium text-gray-700 mb-1">
+                            Chọn Khách Hàng (có thể chọn nhiều):
+                        </label>
+                        <div class="checkbox-container h-40 overflow-y-auto border border-gray-300 rounded-md p-3 bg-white">
+                            <div th:each="cust : ${allCustomers}" class="checkbox-item flex items-center mb-2">
+                                <input type="checkbox"
+                                       th:id="${'cust-' + cust.id}"
+                                       name="customerIds"
+                                       th:value="${cust.id}"
+                                       class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" />
+                                <label th:for="${'cust-' + cust.id}" class="ml-2 text-sm text-gray-700"
+                                       th:text="${cust.fullName + ' (' + cust.email + ')'}"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productIds" class="block text-sm font-medium text-gray-700 mb-1">
+                            Chọn Sản Phẩm (có thể chọn nhiều):
+                        </label>
+                        <div class="checkbox-container h-40 overflow-y-auto border border-gray-300 rounded-md p-3 bg-white">
+                            <div th:each="prod : ${allProducts}" class="checkbox-item flex items-center mb-2">
+                                <input type="checkbox"
+                                       th:id="${'prod-' + prod.id}"
+                                       name="productIds"
+                                       th:value="${prod.id}"
+                                       class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" />
+                                <label th:for="${'prod-' + prod.id}" class="ml-2 text-sm text-gray-700"
+                                       th:text="${prod.productName}"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-group mb-4">
+                        <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">Nhập Tiêu Đề:</label>
+                        <input type="text" id="subject" name="subject" required
+                               class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
+                    </div>
+
+                    <div class="form-group mb-6">
+                        <label for="body" class="block text-sm font-medium text-gray-700 mb-1">Nhập Nội Dung Mail:</label>
+                        <textarea id="body" name="body" rows="10"
+                                  placeholder="Nhập nội dung..."
+                                  class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"></textarea>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg shadow-md font-semibold
+                                       hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
+                                       transition-colors duration-200">
+                        Gửi Yêu Cầu
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <h1 class="text-3xl font-bold text-gray-800 p-6 md:p-8">Bảng Đối Chiếu Trạng Thái Gửi Email</h1>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Request ID</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Người nhận (Email)</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Các Sản phẩm</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tiêu đề (Subject)</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tạo lúc</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trạng Thái (Status)</th>
+                </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                <tr th:each="req : ${requests}" class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${req.id}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700" th:text="${req.customer?.email}">N/A</td>
+
+                    <td class="px-6 py-4 text-sm text-gray-700">
+                        <ul class="list-disc list-inside">
+                            <li th:each="prod : ${req.products}" th:text="${prod.productName}"></li>
+                        </ul>
+                    </td>
+
+                    <td class="px-6 py-4 text-sm text-gray-700" th:text="${req.subject}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700" th:text="${req.createdAt != null ? #temporals.format(req.createdAt, 'dd-MM-yyyy HH:mm') : 'N/A'}"></td>
+
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
+                                      th:text="${req.status}"
+                                      th:classappend="${req.status == 'SENT'} ? 'bg-green-100 text-green-800' :
+                                                      (${req.status == 'PENDING'} ? 'bg-yellow-100 text-yellow-800' :
+                                                      'bg-red-100 text-red-800')">
+                                </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

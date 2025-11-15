@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${subject}">Tiêu đề Email</title>
+</head>
+
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; width: 100% !important; background-color: #f1f5f9;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f1f5f9; padding: 24px 0;">
+    <tr>
+        <td>
+            <div style="width: 100%; max-width: 600px; margin: 0 auto;">
+                <div style="background-color: #ffffff; border-radius: 8px; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);">
+
+                    <h1 style="font-size: 24px; font-weight: 600; color: #4f46e5; margin-top: 0; margin-bottom: 8px;">
+                        Xin chào, <span th:text="${customerName}">Khách Hàng</span>!
+                    </h1>
+
+                    <p style="color: #334155; font-size: 16px; line-height: 1.6;">
+                        Cảm ơn bạn đã liên hệ với chúng tôi.
+                    </p>
+
+                    <div style="font-size: 16px; line-height: 1.6; margin-top: 24px; color: #334155;">
+                        <p style="margin: 0;" th:utext="${emailBodyHtml}">Đây là nội dung bạn đã nhập...</p>
+                    </div>
+
+                    <div style="margin-top: 24px;">
+                        <h3 style="margin-top: 0; font-weight: 600; color: #334155;">Các sản phẩm bạn quan tâm:</h3>
+
+                        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                                <th style="padding: 8px 0; text-align: left; font-size: 14px; color: #475569;">Sản Phẩm</th>
+                                <th style="padding: 8px 0; text-align: right; font-size: 14px; color: #475569;">Giá</th>
+                            </tr>
+
+                            <tr th:each="prod : ${productsList}" style="border-bottom: 1px solid #e2e8f0;">
+                                <td style="padding: 12px 0;">
+                                    <p style="margin: 0; font-weight: 600; color: #1e293b;" th:text="${prod.productName}">Tên Sản Phẩm</p>
+                                    <p style="margin: 4px 0 0 0; font-size: 12px; color: #64748b;" th:text="${prod.description}">Mô tả</p>
+                                </td>
+                                <td style="padding: 12px 0; text-align: right; font-weight: 600; color: #1e293b;">
+                                    <span th:text="${#numbers.formatDecimal(prod.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">1,000,000 VND</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div style="margin-top: 32px; text-align: center; font-size: 12px; color: #64748b;">
+                    © 2025 Công ty Spring Boot. Mọi quyền được bảo lưu.
+                </div>
+
+            </div>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>
